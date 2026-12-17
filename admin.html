@@ -3,383 +3,348 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="referrer" content="no-referrer">
 <title>Painel — Ferreira Laranjeira</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    background: #0b0b0b;
-    color: #eee;
-    font-family: Arial, sans-serif;
-}
-
-.container {
-    width: 100%;
-    max-width: 800px;
-    margin: auto;
-    padding: 40px 20px;
-}
-
-h1 {
-    color: #d7c08a;
-    font-family: Georgia, serif;
-    font-weight: normal;
-}
-
-h2 {
-    color: #d7c08a;
-    font-family: Georgia, serif;
-    margin-top: 35px;
-}
-
-.box {
-    background: #151515;
-    border: 1px solid #292929;
-    padding: 25px;
-    border-radius: 8px;
-    margin-top: 20px;
-}
-
-label {
-    display: block;
-    margin-top: 18px;
-    margin-bottom: 7px;
-    color: #c9aa5d;
-    font-size: 13px;
-}
-
-input,
-textarea {
-    width: 100%;
-    padding: 13px;
-    background: #0b0b0b;
-    border: 1px solid #444;
-    color: #fff;
-    border-radius: 5px;
-    font-size: 15px;
-}
-
-textarea {
-    min-height: 120px;
-    resize: vertical;
-}
-
-button {
-    margin-top: 25px;
-    padding: 13px 25px;
-    border: 0;
-    border-radius: 5px;
-    background: #c9aa5d;
-    color: #080808;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    opacity: .85;
-}
-
-#painel {
-    display: none;
-}
-
-#mensagem {
-    margin-top: 20px;
-    color: #d7c08a;
-}
-
-.logout {
-    float: right;
-    background: transparent;
-    border: 1px solid #555;
-    color: #ccc;
-    margin-top: 0;
-}
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0b0b; color: #eee; font-family: Arial, sans-serif; }
+.container { width: 100%; max-width: 800px; margin: auto; padding: 40px 20px; }
+h1 { color: #d7c08a; font-family: Georgia, serif; font-weight: normal; }
+h2 { color: #d7c08a; font-family: Georgia, serif; margin-top: 35px; }
+.box { background: #151515; border: 1px solid #292929; padding: 25px; border-radius: 8px; margin-top: 20px; }
+label { display: block; margin-top: 18px; margin-bottom: 7px; color: #c9aa5d; font-size: 13px; }
+input, textarea { width: 100%; padding: 13px; background: #0b0b0b; border: 1px solid #444; color: #fff; border-radius: 5px; font-size: 15px; }
+textarea { min-height: 120px; resize: vertical; }
+button { margin-top: 25px; padding: 13px 25px; border: 0; border-radius: 5px; background: #c9aa5d; color: #080808; font-weight: bold; cursor: pointer; }
+button:hover { opacity: .85; }
+button:disabled { opacity: .5; cursor: wait; }
+[hidden] { display: none !important; }
+.status { margin-top: 20px; color: #d7c08a; overflow-wrap: anywhere; }
+.logout, .secondary { background: transparent; border: 1px solid #555; color: #d7c08a; }
+.logout { float: right; margin-top: 0; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.hint { color: #bbb; font-size: 14px; line-height: 1.5; }
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
     <h1>Ferreira Laranjeira</h1>
     <p>Painel administrativo</p>
 
-    <!-- LOGIN -->
     <div id="login" class="box">
-
         <h2>Acesso</h2>
-
-        <label>E-mail</label>
-        <input type="email" id="email" placeholder="Seu e-mail">
-
-        <label>Senha</label>
-        <input type="password" id="senha" placeholder="Sua senha">
-
-        <button onclick="entrar()">ENTRAR</button>
-
-        <div id="loginMensagem"></div>
-
+        <form id="loginForm">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" placeholder="Seu e-mail" autocomplete="username" required>
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" placeholder="Sua senha" autocomplete="current-password" required>
+            <div class="actions">
+                <button id="entrarBtn" type="submit">ENTRAR</button>
+                <button id="esqueciBtn" type="button" class="secondary">Esqueci minha senha</button>
+            </div>
+        </form>
+        <div id="loginMensagem" class="status" role="status" aria-live="polite"></div>
     </div>
 
+    <div id="recuperacao" class="box" hidden>
+        <h2>Redefinir senha</h2>
+        <p class="hint">Digite e confirme sua nova senha, com pelo menos 12 caracteres. Escolha uma senha exclusiva.</p>
+        <form id="recoveryForm">
+            <label for="novaSenha">Nova senha</label>
+            <input type="password" id="novaSenha" placeholder="Nova senha" minlength="12" autocomplete="new-password" required>
+            <label for="confirmarSenha">Confirmar nova senha</label>
+            <input type="password" id="confirmarSenha" placeholder="Repita a nova senha" minlength="12" autocomplete="new-password" required>
+            <div class="actions">
+                <button id="redefinirBtn" type="submit">ALTERAR SENHA</button>
+                <button id="cancelarBtn" type="button" class="secondary">Cancelar</button>
+            </div>
+        </form>
+        <div id="recoveryMensagem" class="status" role="status" aria-live="polite"></div>
+    </div>
 
-    <!-- PAINEL -->
-    <div id="painel">
-
-        <button class="logout" onclick="sair()">SAIR</button>
-
+    <div id="painel" hidden>
+        <button class="logout" id="sairBtn" type="button">SAIR</button>
         <h2>Conteúdo do site</h2>
-
         <div class="box">
-
-            <label>Marca curta</label>
+            <label for="brand">Marca curta</label>
             <input id="brand">
-
-            <label>Texto pequeno da capa</label>
+            <label for="heroEyebrow">Texto pequeno da capa</label>
             <input id="heroEyebrow">
-
-            <label>Texto principal da capa</label>
+            <label for="heroTexto">Texto principal da capa</label>
             <textarea id="heroTexto"></textarea>
-
-            <label>Texto da História</label>
+            <label for="historiaTexto">Texto da História</label>
             <textarea id="historiaTexto"></textarea>
-
-            <label>Título dos Valores</label>
+            <label for="valoresTitulo">Título dos Valores</label>
             <input id="valoresTitulo">
-
-            <label>Texto do Valor — Família</label>
+            <label for="familiaTexto">Texto do Valor — Família</label>
             <textarea id="familiaTexto"></textarea>
-
-            <label>Texto do Valor — Tradição</label>
+            <label for="tradicaoTexto">Texto do Valor — Tradição</label>
             <textarea id="tradicaoTexto"></textarea>
-
-            <label>Texto do Valor — Futuro</label>
+            <label for="futuroTexto">Texto do Valor — Futuro</label>
             <textarea id="futuroTexto"></textarea>
-
-            <label>Frase</label>
+            <label for="frase">Frase</label>
             <textarea id="frase"></textarea>
-
-            <label>Autor da frase</label>
+            <label for="fraseAutor">Autor da frase</label>
             <input id="fraseAutor">
-
-            <label>Texto de contato</label>
+            <label for="contatoTexto">Texto de contato</label>
             <textarea id="contatoTexto"></textarea>
-
-            <label>E-mail de contato</label>
+            <label for="emailContato">E-mail de contato</label>
             <input id="emailContato" type="email">
-
-            <button onclick="salvar()">SALVAR ALTERAÇÕES</button>
-
-            <div id="mensagem"></div>
-
+            <button id="salvarBtn" type="button" disabled>SALVAR ALTERAÇÕES</button>
+            <div id="mensagem" class="status" role="status" aria-live="polite"></div>
         </div>
-
     </div>
-
 </div>
-
-
 <script>
+const SUPABASE_URL = 'https://yngpwflmlipthvgkfbue.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_jm_plPj3xmnhE7I5OthulQ_NDtpCSeu';
+const RECOVERY_URL = 'https://ferreiralaranjeira.com.br/admin.html';
+const $ = id => document.getElementById(id);
+const campos = ['brand', 'heroEyebrow', 'heroTexto', 'historiaTexto', 'valoresTitulo', 'familiaTexto', 'tradicaoTexto', 'futuroTexto', 'frase', 'fraseAutor', 'contatoTexto', 'emailContato'];
 
-const SUPABASE_URL =
-'https://yngpwflmlipthvgkfbue.supabase.co';
+const hash = new URLSearchParams(window.location.hash.slice(1));
+const query = new URLSearchParams(window.location.search);
+const linkRecuperacao = hash.get('type') === 'recovery' || query.get('type') === 'recovery';
+const linkComErro = hash.has('error') || hash.has('error_code') || query.has('error') || query.has('error_code');
+let modoRecuperacao = false;
+let recuperacaoUsuario = null;
 
-const SUPABASE_KEY =
-'sb_publishable_jm_plPj3xmnhE7I5OthulQ_NDtpCSeu';
+function mostrar(tela) {
+    ['login', 'recuperacao', 'painel'].forEach(id => { $(id).hidden = id !== tela; });
+}
+function limparLink() {
+    history.replaceState(null, '', location.pathname);
+}
+function exibirErroLogin(error) {
+    if (error?.code === 'invalid_credentials') return 'E-mail ou senha incorretos.';
+    if (error?.code === 'email_not_confirmed') return 'Confirme seu e-mail antes de entrar.';
+    if (error?.status === 429) return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
+    return 'Não foi possível entrar agora. Verifique sua conexão ou a disponibilidade do Supabase.';
+}
 
-const supabaseClient =
-window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+if (!window.supabase) {
+    $('loginMensagem').textContent = 'Não foi possível carregar o sistema de autenticação. Recarregue a página.';
+    $('entrarBtn').disabled = true;
+    $('esqueciBtn').disabled = true;
+} else {
+    iniciar();
+}
 
+function iniciar() {
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let authInicializada = false;
+    let linkValidado = false;
+    let sessaoAtual = null;
+    let salvando = false;
 
-async function entrar() {
+    $('entrarBtn').disabled = true;
+    $('esqueciBtn').disabled = true;
+    $('loginMensagem').textContent = linkRecuperacao ? 'Validando link de recuperação...' : '';
 
-    const email =
-        document.getElementById('email').value;
+    // O evento PASSWORD_RECOVERY confirma que o Supabase aceitou o link.
+    // Não fazemos chamadas assíncronas ao Supabase dentro do callback.
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        sessaoAtual = session;
+        if (event === 'PASSWORD_RECOVERY' && session?.user && !linkComErro) {
+            linkValidado = true;
+            modoRecuperacao = true;
+            recuperacaoUsuario = session.user.id;
+            $('senha').value = '';
+            $('recoveryForm').reset();
+            $('recoveryMensagem').textContent = '';
+            mostrar('recuperacao');
+            limparLink();
+        }
+        if (event === 'INITIAL_SESSION') {
+            authInicializada = true;
+            $('entrarBtn').disabled = false;
+            $('esqueciBtn').disabled = false;
+            if (linkComErro || (linkRecuperacao && !linkValidado && !session)) {
+                $('loginMensagem').textContent = 'Link inválido ou expirado. Solicite um novo e-mail de recuperação.';
+                limparLink();
+            } else if (linkRecuperacao && !linkValidado) {
+                // O evento de recuperação pode chegar logo após a sessão inicial.
+                setTimeout(() => {
+                    if (!linkValidado && !modoRecuperacao) {
+                        $('loginMensagem').textContent = 'Não foi possível confirmar o link. Solicite um novo e-mail de recuperação.';
+                        limparLink();
+                    }
+                }, 1000);
+            }
+        }
+        if (event === 'SIGNED_OUT') {
+            modoRecuperacao = false;
+            recuperacaoUsuario = null;
+            $('salvarBtn').disabled = true;
+            $('recoveryForm').reset();
+            mostrar('login');
+        }
+    });
 
-    const senha =
-        document.getElementById('senha').value;
+    $('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!authInicializada || modoRecuperacao) return;
+        const btn = $('entrarBtn');
+        btn.disabled = true;
+        $('esqueciBtn').disabled = true;
+        $('loginMensagem').textContent = 'Entrando...';
+        try {
+            const { error } = await supabaseClient.auth.signInWithPassword({
+                email: $('email').value.trim(),
+                password: $('senha').value
+            });
+            if (error) {
+                $('loginMensagem').textContent = exibirErroLogin(error);
+                return;
+            }
+            $('senha').value = '';
+            $('loginMensagem').textContent = '';
+            if (!modoRecuperacao) {
+                mostrar('painel');
+                await carregar();
+            }
+        } catch {
+            $('loginMensagem').textContent = 'Não foi possível conectar. Tente novamente.';
+        } finally {
+            btn.disabled = false;
+            $('esqueciBtn').disabled = false;
+        }
+    });
 
-    const mensagem =
-        document.getElementById('loginMensagem');
+    $('esqueciBtn').addEventListener('click', async () => {
+        const email = $('email');
+        if (!email.reportValidity()) return;
+        $('entrarBtn').disabled = true;
+        $('esqueciBtn').disabled = true;
+        $('loginMensagem').textContent = 'Enviando solicitação...';
+        try {
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email.value.trim(), {
+                redirectTo: RECOVERY_URL
+            });
+            $('loginMensagem').textContent = error
+                ? (error.status === 429 ? 'Aguarde alguns minutos antes de solicitar outro e-mail.' : 'Não foi possível enviar o e-mail. Tente novamente.')
+                : 'Se o e-mail estiver cadastrado, você receberá um link de recuperação. Confira também o spam.';
+        } catch {
+            $('loginMensagem').textContent = 'Falha de conexão. Tente novamente.';
+        } finally {
+            $('entrarBtn').disabled = false;
+            $('esqueciBtn').disabled = false;
+        }
+    });
 
-    mensagem.textContent = 'Entrando...';
+    $('recoveryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const novaSenha = $('novaSenha').value;
+        const msg = $('recoveryMensagem');
+        if (!modoRecuperacao || !sessaoAtual?.user || sessaoAtual.user.id !== recuperacaoUsuario) {
+            msg.textContent = 'A sessão de recuperação não é válida. Solicite um novo link.';
+            return;
+        }
+        if (novaSenha.length < 12) {
+            msg.textContent = 'Use pelo menos 12 caracteres.';
+            return;
+        }
+        if (novaSenha !== $('confirmarSenha').value) {
+            msg.textContent = 'As senhas não coincidem.';
+            return;
+        }
+        $('redefinirBtn').disabled = true;
+        $('cancelarBtn').disabled = true;
+        msg.textContent = 'Alterando senha...';
+        try {
+            const { error } = await supabaseClient.auth.updateUser({ password: novaSenha });
+            if (error) {
+                msg.textContent = 'Não foi possível alterar a senha: ' + error.message;
+                return;
+            }
+            $('recoveryForm').reset();
+            modoRecuperacao = false;
+            recuperacaoUsuario = null;
+            limparLink();
+            // Encerra as sessões após a troca e pede novo login.
+            let logoutOk = false;
+            try {
+                const resultado = await supabaseClient.auth.signOut();
+                logoutOk = !resultado.error;
+            } catch {}
+            mostrar('login');
+            $('loginMensagem').textContent = logoutOk
+                ? '✓ Senha alterada com sucesso! Entre com sua nova senha.'
+                : '✓ Senha alterada. Não foi possível encerrar a sessão anterior; entre com sua nova senha em um navegador privado.';
+        } catch {
+            msg.textContent = 'Falha de conexão. Confira sua internet e tente novamente.';
+        } finally {
+            $('redefinirBtn').disabled = false;
+            $('cancelarBtn').disabled = false;
+        }
+    });
 
-    const { error } =
-        await supabaseClient.auth.signInWithPassword({
-            email: email,
-            password: senha
-        });
+    $('cancelarBtn').addEventListener('click', async () => {
+        try {
+            const { error } = await supabaseClient.auth.signOut({ scope: 'local' });
+            if (error) throw error;
+            limparLink();
+            $('loginMensagem').textContent = 'Recuperação cancelada. Solicite outro link se necessário.';
+            mostrar('login');
+        } catch {
+            $('recoveryMensagem').textContent = 'Não foi possível encerrar a sessão. Tente novamente.';
+        }
+    });
 
-    if (error) {
-
-        mensagem.textContent =
-            'E-mail ou senha incorretos.';
-
-        return;
+    async function carregar() {
+        $('salvarBtn').disabled = true;
+        $('mensagem').textContent = 'Carregando conteúdo...';
+        try {
+            const { data, error } = await supabaseClient.from('site_content').select('content').eq('id', 'site').maybeSingle();
+            if (error) throw error;
+            if (!data?.content) {
+                $('mensagem').textContent = 'Conteúdo não encontrado. Não é possível salvar até recuperar o conteúdo existente.';
+                return;
+            }
+            campos.forEach(id => { $(id).value = data.content[id] ?? ''; });
+            $('mensagem').textContent = '';
+            $('salvarBtn').disabled = false;
+        } catch {
+            $('mensagem').textContent = 'Erro ao carregar conteúdo. Saia e entre novamente.';
+        }
     }
 
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('painel').style.display = 'block';
+    $('salvarBtn').addEventListener('click', async () => {
+        if (salvando || modoRecuperacao || !sessaoAtual || $('painel').hidden) return;
+        if (!$('emailContato').reportValidity()) return;
+        salvando = true;
+        $('salvarBtn').disabled = true;
+        $('mensagem').textContent = 'Salvando...';
+        const conteudo = Object.fromEntries(campos.map(id => [id, $(id).value]));
+        try {
+            const { error } = await supabaseClient.from('site_content').upsert({
+                id: 'site',
+                content: conteudo,
+                updated_at: new Date().toISOString()
+            });
+            if (error) throw error;
+            $('mensagem').textContent = '✓ Alterações salvas online!';
+        } catch (error) {
+            $('mensagem').textContent = 'Erro ao salvar: ' + (error.message || 'verifique a conexão.');
+        } finally {
+            salvando = false;
+            $('salvarBtn').disabled = !sessaoAtual || $('painel').hidden;
+        }
+    });
 
-    carregar();
-
+    $('sairBtn').addEventListener('click', async () => {
+        try {
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) throw error;
+            mostrar('login');
+            $('loginMensagem').textContent = '';
+            campos.forEach(id => { $(id).value = ''; });
+        } catch {
+            $('mensagem').textContent = 'Não foi possível sair. Tente novamente.';
+        }
+    });
 }
-
-
-async function carregar() {
-
-    const { data, error } =
-        await supabaseClient
-        .from('site_content')
-        .select('content')
-        .eq('id', 'site')
-        .maybeSingle();
-
-    if (error) {
-
-        document.getElementById('mensagem').textContent =
-            'Erro ao carregar conteúdo.';
-
-        return;
-    }
-
-    if (!data || !data.content) return;
-
-    const c = data.content;
-
-    document.getElementById('brand').value =
-        c.brand || '';
-
-    document.getElementById('heroEyebrow').value =
-        c.heroEyebrow || '';
-
-    document.getElementById('heroTexto').value =
-        c.heroTexto || '';
-
-    document.getElementById('historiaTexto').value =
-        c.historiaTexto || '';
-
-    document.getElementById('valoresTitulo').value =
-        c.valoresTitulo || '';
-
-    document.getElementById('familiaTexto').value =
-        c.familiaTexto || '';
-
-    document.getElementById('tradicaoTexto').value =
-        c.tradicaoTexto || '';
-
-    document.getElementById('futuroTexto').value =
-        c.futuroTexto || '';
-
-    document.getElementById('frase').value =
-        c.frase || '';
-
-    document.getElementById('fraseAutor').value =
-        c.fraseAutor || '';
-
-    document.getElementById('contatoTexto').value =
-        c.contatoTexto || '';
-
-    document.getElementById('emailContato').value =
-        c.emailContato || '';
-
-}
-
-
-async function salvar() {
-
-    const conteudo = {
-
-        brand:
-            document.getElementById('brand').value,
-
-        heroEyebrow:
-            document.getElementById('heroEyebrow').value,
-
-        heroTexto:
-            document.getElementById('heroTexto').value,
-
-        historiaTexto:
-            document.getElementById('historiaTexto').value,
-
-        valoresTitulo:
-            document.getElementById('valoresTitulo').value,
-
-        familiaTexto:
-            document.getElementById('familiaTexto').value,
-
-        tradicaoTexto:
-            document.getElementById('tradicaoTexto').value,
-
-        futuroTexto:
-            document.getElementById('futuroTexto').value,
-
-        frase:
-            document.getElementById('frase').value,
-
-        fraseAutor:
-            document.getElementById('fraseAutor').value,
-
-        contatoTexto:
-            document.getElementById('contatoTexto').value,
-
-        emailContato:
-            document.getElementById('emailContato').value
-
-    };
-
-
-    const { error } =
-        await supabaseClient
-        .from('site_content')
-        .upsert({
-            id: 'site',
-            content: conteudo,
-            updated_at: new Date().toISOString()
-        });
-
-
-    const mensagem =
-        document.getElementById('mensagem');
-
-
-    if (error) {
-
-        console.error(error);
-
-        mensagem.textContent =
-            'Erro ao salvar: ' + error.message;
-
-        return;
-    }
-
-
-    mensagem.textContent =
-        '✓ Alterações salvas online!';
-
-}
-
-
-async function sair() {
-
-    await supabaseClient.auth.signOut();
-
-    document.getElementById('painel').style.display = 'none';
-    document.getElementById('login').style.display = 'block';
-
-}
-
 </script>
-
 </body>
 </html>
