@@ -4,9 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Ferreira Laranjeira</title>
+<title>Ferreira Laranjeira | História e Memória Familiar</title>
 
-<meta id="metaDescription" name="description" content="Ferreira Laranjeira — tradição, família, valores e futuro.">
+<meta id="metaDescription" name="description" content="Site pessoal e familiar dedicado à história, às origens e ao legado da família Ferreira Laranjeira, sem vínculo com empresas homônimas.">
+<link rel="canonical" href="https://ferreiralaranjeira.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ferreira Laranjeira | História e Memória Familiar">
+<meta property="og:description" content="Site pessoal e familiar dedicado à história, às origens e ao legado da família Ferreira Laranjeira, sem vínculo com empresas homônimas.">
+<meta property="og:url" content="https://ferreiralaranjeira.com.br/">
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@400;500;600&display=swap');
@@ -224,6 +229,15 @@ footer {
     letter-spacing: 1px;
 }
 
+.footer-disclaimer {
+    max-width: 760px;
+    margin: 10px auto 0;
+    color: #b5afa4;
+    font-size: 12px;
+    line-height: 1.7;
+    letter-spacing: 0.25px;
+}
+
 @media (max-width: 700px) {
 
     nav {
@@ -346,7 +360,7 @@ footer {
         </a>
 
         </div>
-        <img src="avatar.png?v=8d4c59a" alt="Brasão personalizado Ferreira Laranjeira" class="hero-avatar" width="1254" height="1254">
+        <img src="avatar.png" alt="Avatar ilustrado de Ferreira Laranjeira em seu escritório" class="hero-avatar" width="1248" height="1248">
     </div>
 
 </header>
@@ -493,8 +507,9 @@ footer {
 </section>
 
 
-<footer id="rodape">
-    © 2026 Ferreira Laranjeira — Tradição, propósito e futuro.
+<footer>
+    <p id="rodape">© 2026 Ferreira Laranjeira — Tradição, propósito e futuro.</p>
+    <p class="footer-disclaimer">Site pessoal e familiar, de caráter histórico e cultural, sem vínculo comercial ou institucional com empresas homônimas.</p>
 </footer>
 
 
@@ -615,33 +630,10 @@ async function carregarConteudo() {
         const conteudo = resultado.data.content;
 
 
-        /* MARCA */
+        /* MARCA — preserva o título e a descrição de pesquisa definidos no HTML. */
 
         if (conteudo.brand) {
             colocarMarca(conteudo.brand);
-
-            document.title =
-                conteudo.brand;
-        }
-
-
-        /* DESCRIÇÃO */
-
-        if (conteudo.brand) {
-
-            const meta =
-                document.getElementById('metaDescription');
-
-            if (meta) {
-
-                meta.setAttribute(
-                    'content',
-                    conteudo.brand +
-                    ' — tradição, família, valores e futuro.'
-                );
-
-            }
-
         }
 
 
